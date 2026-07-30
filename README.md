@@ -3,6 +3,8 @@
 Escape from Tarkov 정식 버전 PvE 진행을 처음부터 엔드게임까지 관리하는
 한국어 웹 공략집입니다.
 
+[운영 사이트 열기](https://furss123.github.io/tarkov-pve-operations/)
+
 ## 주요 기능
 
 - 550개 퀘스트 검색 및 상인·맵·상태·Kappa 필터
@@ -10,6 +12,7 @@ Escape from Tarkov 정식 버전 PvE 진행을 처음부터 엔드게임까지 �
 - 맵별 퀘스트 묶음과 수집 아이템 체크리스트
 - 브라우저 로컬 저장소 기반 진행 상황 저장
 - 모바일과 데스크톱에 대응하는 반응형 UI
+- `main` 브랜치 갱신 시 GitHub Pages 자동 배포
 
 ## 로컬 실행
 
