@@ -67,7 +67,7 @@ const STORAGE_KEY = "tarkov-pve-operations-progress-v1";
 const TABS: Array<{ id: View; label: string; short: string }> = [
   { id: "dashboard", label: "오늘의 진행", short: "진행" },
   { id: "quests", label: "전체 퀘스트", short: "퀘스트" },
-  { id: "stories", label: "Story Chapters", short: "Story" },
+  { id: "stories", label: "스토리 챕터", short: "스토리" },
   { id: "maps", label: "지도별 묶음", short: "지도" },
   { id: "items", label: "보관품", short: "보관" },
 ];
@@ -131,6 +131,25 @@ export default function Home() {
       data
         ? Array.from(new Set(data.quests.flatMap((quest) => quest.maps))).sort()
         : [],
+    [data],
+  );
+
+  const traderLabels = useMemo(
+    () =>
+      new Map(
+        data?.quests.map((quest) => [quest.trader, quest.traderKo]) ?? [],
+      ),
+    [data],
+  );
+
+  const questTitles = useMemo(
+    () =>
+      new Map(
+        data?.quests.map((quest) => [
+          quest.title,
+          quest.titleKo || quest.title,
+        ]) ?? [],
+      ),
     [data],
   );
 
@@ -273,7 +292,7 @@ export default function Home() {
           <>
             <section className="hero">
               <div className="hero-copy">
-                <p className="eyebrow">PVE ZONE · FIELD OPERATIONS</p>
+                <p className="eyebrow">PVE 구역 · 현장 작전</p>
                 <h1>
                   처음부터 탈출까지,
                   <br />
@@ -288,7 +307,7 @@ export default function Home() {
                     퀘스트 찾기
                   </button>
                   <button className="secondary-action" onClick={() => setView("stories")}>
-                    Story 순서 보기
+                    스토리 순서 보기
                   </button>
                 </div>
               </div>
@@ -328,7 +347,7 @@ export default function Home() {
                 <small>{questDone}개 완료</small>
               </article>
               <article>
-                <span>Story Chapters</span>
+                <span>스토리 챕터</span>
                 <strong>{data.meta.storyCount}</strong>
                 <small>{storyDone}개 완료</small>
               </article>
@@ -348,7 +367,7 @@ export default function Home() {
               <div className="panel mission-panel">
                 <div className="section-heading">
                   <div>
-                    <p className="eyebrow">NEXT ACTIONS</p>
+                    <p className="eyebrow">다음 행동</p>
                     <h2>다음 추천 임무</h2>
                   </div>
                   <button onClick={() => setView("quests")}>전체 보기</button>
@@ -358,8 +377,9 @@ export default function Home() {
                     <article key={quest.id} className="next-row">
                       <span className="order-no">{String(quest.order).padStart(3, "0")}</span>
                       <div>
-                        <strong>{quest.title}</strong>
+                        <strong>{quest.titleKo || quest.title}</strong>
                         <small>
+                          {quest.titleKo ? `${quest.title} · ` : ""}
                           {quest.traderKo} ·{" "}
                           {quest.level ? `Lv.${quest.level}` : "선행 조건"}
                           {quest.maps[0] ? ` · ${quest.maps[0]}` : ""}
@@ -381,20 +401,20 @@ export default function Home() {
               </div>
 
               <aside className="panel tour-panel">
-                <p className="eyebrow">START HERE</p>
+                <p className="eyebrow">여기서 시작</p>
                 <span className="chapter-number">01</span>
-                <h2>Tour부터 시작</h2>
+                <h2>‘순회(Tour)’부터 시작</h2>
                 <p>
-                  튜토리얼 탈출 후 상인과 지도를 차례로 여는 1.0의 첫 Story
-                  Chapter입니다.
+                  튜토리얼 탈출 후 상인과 지도를 차례로 여는 1.0의 첫 번째
+                  스토리 챕터입니다.
                 </p>
                 <ol>
-                  <li>Ground Zero 탈출</li>
-                  <li>Therapist 대화</li>
-                  <li>Interchange 정찰</li>
-                  <li>Customs · Factory 해금</li>
+                  <li>그라운드 제로 탈출</li>
+                  <li>테라피스트와 대화</li>
+                  <li>인터체인지 정찰</li>
+                  <li>커스텀 · 팩토리 해금</li>
                 </ol>
-                <button onClick={() => setView("stories")}>Story 작전선 열기</button>
+                <button onClick={() => setView("stories")}>스토리 진행선 열기</button>
               </aside>
             </section>
           </>
@@ -404,7 +424,7 @@ export default function Home() {
           <section className="workspace">
             <div className="workspace-heading">
               <div>
-                <p className="eyebrow">MISSION DATABASE</p>
+                <p className="eyebrow">퀘스트 데이터베이스</p>
                 <h1>전체 퀘스트</h1>
                 <p>{filteredQuests.length}개 임무가 현재 조건과 일치합니다.</p>
               </div>
@@ -437,7 +457,9 @@ export default function Home() {
                 >
                   <option value="all">모든 상인</option>
                   {traders.map((value) => (
-                    <option key={value}>{value}</option>
+                    <option key={value} value={value}>
+                      {traderLabels.get(value) || value}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -487,6 +509,11 @@ export default function Home() {
               </button>
             </div>
 
+            <p className="translation-note">
+              목표 문장은 자연스러운 한국어로 정리했으며, 아이템·장비 고유명은
+              게임 내 검색이 쉽도록 영문 표기를 유지합니다.
+            </p>
+
             <div className="quest-list">
               {filteredQuests.slice(0, visibleCount).map((quest) => (
                 <article
@@ -502,9 +529,9 @@ export default function Home() {
                           <span>{quest.level ? `Lv.${quest.level}` : "선행 의존"}</span>
                           {quest.kappa && <span className="kappa-badge">Kappa</span>}
                         </div>
-                        <h2>{quest.title}</h2>
-                        {quest.titleKo !== "공식 한국어명 미확인" && (
-                          <p className="quest-ko">{quest.titleKo}</p>
+                        <h2>{quest.titleKo || quest.title}</h2>
+                        {quest.titleKo && (
+                          <p className="quest-ko">{quest.title}</p>
                         )}
                       </div>
                       <div className="quest-actions">
@@ -542,7 +569,11 @@ export default function Home() {
                     </ul>
                     <div className="quest-footer">
                       <span>
-                        선행: {quest.previous.slice(0, 3).join(", ") || "없음/명시 없음"}
+                        선행:{" "}
+                        {quest.previous
+                          .slice(0, 3)
+                          .map((title) => questTitles.get(title) || title)
+                          .join(", ") || "없음/명시 없음"}
                       </span>
                       <a href={quest.source} target="_blank" rel="noreferrer">
                         공식 Wiki 상세 ↗
@@ -567,9 +598,9 @@ export default function Home() {
           <section className="workspace">
             <div className="workspace-heading">
               <div>
-                <p className="eyebrow">MAIN STORYLINE · SPOILERS</p>
-                <h1>Story Chapters</h1>
-                <p>선택과 Transit 직전에는 게임 내 문구를 최종 기준으로 확인하세요.</p>
+                <p className="eyebrow">메인 스토리 · 스포일러 주의</p>
+                <h1>스토리 챕터</h1>
+                <p>선택과 환승 직전에는 게임 내 문구를 최종 기준으로 확인하세요.</p>
               </div>
               <div className="workspace-tally">
                 <strong>{storyDone}</strong>
@@ -588,9 +619,9 @@ export default function Home() {
                     <div className="story-content">
                       <div className="story-title-row">
                         <div>
-                          <p className="eyebrow">{story.maps.join(" · ") || "MULTI-MAP"}</p>
-                          <h2>{story.title}</h2>
-                          <span>{story.titleKo}</span>
+                          <p className="eyebrow">{story.maps.join(" · ") || "여러 지도"}</p>
+                          <h2>{story.titleKo || story.title}</h2>
+                          <span>{story.title}</span>
                         </div>
                         <button
                           className={progress[key] === "done" ? "story-check done" : "story-check"}
@@ -623,7 +654,7 @@ export default function Home() {
           <section className="workspace">
             <div className="workspace-heading">
               <div>
-                <p className="eyebrow">RAID BUNDLES</p>
+                <p className="eyebrow">레이드 묶음</p>
                 <h1>지도별 퀘스트 묶음</h1>
                 <p>같은 지도 임무를 모아 한 레이드의 작전 순서를 만드세요.</p>
               </div>
@@ -661,7 +692,7 @@ export default function Home() {
           <section className="workspace">
             <div className="workspace-heading">
               <div>
-                <p className="eyebrow">STASH CHECKLIST</p>
+                <p className="eyebrow">보관함 체크리스트</p>
                 <h1>퀘스트 보관품</h1>
                 <p>FIR 물품, 열쇠, 설치·제출 목표를 임무별로 확인합니다.</p>
               </div>
@@ -717,9 +748,9 @@ export default function Home() {
                           </td>
                           <td>
                             <a href={item.source} target="_blank" rel="noreferrer">
-                              {item.quest}
+                              {questTitles.get(item.quest) || item.quest}
                             </a>
-                            <small>{item.trader}</small>
+                            <small>{traderLabels.get(item.trader) || item.trader}</small>
                           </td>
                           <td>{item.requirement}</td>
                           <td>{item.fir ? <span className="fir">FIR</span> : "—"}</td>

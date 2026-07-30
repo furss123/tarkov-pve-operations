@@ -22,3 +22,19 @@ test("keeps progress on the current device", async () => {
   assert.match(page, /localStorage\.setItem/);
   assert.match(page, /tarkov-pve-operations-progress-v1/);
 });
+
+test("does not ship the old mixed-language objective templates", async () => {
+  const data = JSON.parse(await readFile(dataUrl, "utf8"));
+  const objectives = [
+    ...data.quests.flatMap((quest) => quest.objectives),
+    ...data.stories.flatMap((story) => story.objectives),
+    ...data.items.map((item) => item.requirement),
+  ];
+  const legacyMixedTemplate =
+    /(?:위치 확인|제출|획득|찾기|처치)\s+(?:the|a|an)\b/i;
+  const untranslatedLeadingVerb =
+    /^(?:Install|Modify|Investigate|Win|Bring|Place|Access|Wait|Report|Check|Figure|Read|Retrieve|Stay|Interrogate|Claim|Reflash|Burn|Analyse|Rescue|Thaw|Board|Assist|Plant|Secure|Play|Capture|Earn)\b/;
+
+  assert.ok(objectives.every((objective) => !legacyMixedTemplate.test(objective)));
+  assert.ok(objectives.every((objective) => !untranslatedLeadingVerb.test(objective)));
+});

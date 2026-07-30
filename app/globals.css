@@ -650,6 +650,15 @@ a {
   padding: 0 14px;
 }
 
+.translation-note {
+  border-left: 2px solid var(--amber);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+  padding: 2px 0 2px 12px;
+}
+
 .quest-list {
   display: grid;
   gap: 10px;
