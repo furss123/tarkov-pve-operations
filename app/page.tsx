@@ -1,9 +1,39 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- tarkov.dev serves the canonical item and map assets. */
+
 import { useEffect, useMemo, useState } from "react";
 
 type ProgressState = "active" | "done";
 type View = "dashboard" | "quests" | "stories" | "maps" | "items";
+
+type ItemVisual = {
+  id: string;
+  nameEn: string;
+  nameKo: string;
+  shortName: string;
+  image: string;
+  icon: string;
+  link?: string;
+};
+
+type MapHint = {
+  name: string;
+  image?: string;
+  position: { x: number; y: number; z: number } | null;
+  label: string;
+  link: string;
+};
+
+type ObjectiveDetail = {
+  text: string;
+  type: string;
+  count: number | null;
+  foundInRaid: boolean;
+  itemOptions: ItemVisual[];
+  itemOptionCount: number;
+  mapHints: MapHint[];
+};
 
 type Quest = {
   id: string;
@@ -20,8 +50,11 @@ type Quest = {
   kappa: boolean;
   pve: string;
   objectives: string[];
+  objectiveDetails: ObjectiveDetail[];
   rewards: string[];
   source: string;
+  wikiSource: string;
+  reference: string;
   type: string;
 };
 
@@ -33,9 +66,12 @@ type Story = {
   maps: string[];
   requirements: string[];
   objectives: string[];
+  objectiveDetails: ObjectiveDetail[];
   previous: string[];
   next: string[];
   source: string;
+  wikiSource: string;
+  reference: string;
 };
 
 type QuestItem = {
@@ -48,6 +84,8 @@ type QuestItem = {
   amount: number;
   maps: string;
   source: string;
+  itemOptions: ItemVisual[];
+  itemOptionCount: number;
 };
 
 type GuideData = {
@@ -57,6 +95,7 @@ type GuideData = {
     questCount: number;
     storyCount: number;
     itemCount: number;
+    tarkovDevFetchedAt: string;
   };
   quests: Quest[];
   stories: Story[];
@@ -79,6 +118,116 @@ const STATUS_LABEL: Record<ProgressState, string> = {
 
 function matches(text: string, query: string) {
   return text.toLocaleLowerCase().includes(query.toLocaleLowerCase());
+}
+
+function ItemVisualStrip({
+  items,
+  total,
+  compact = false,
+}: {
+  items: ItemVisual[];
+  total: number;
+  compact?: boolean;
+}) {
+  if (!items.length) return null;
+  return (
+    <div className={compact ? "item-visual-strip compact" : "item-visual-strip"}>
+      {items.map((item) => {
+        const content = (
+          <>
+            <img
+              src={item.image || item.icon}
+              alt={item.nameKo || item.nameEn}
+              loading="lazy"
+            />
+            {!compact && (
+              <span>
+                <strong>{item.nameKo || item.shortName || item.nameEn}</strong>
+                {item.nameKo && item.nameEn !== item.nameKo && (
+                  <small>{item.nameEn}</small>
+                )}
+              </span>
+            )}
+          </>
+        );
+        return item.link ? (
+          <a
+            className="item-visual"
+            href={item.link}
+            target="_blank"
+            rel="noreferrer"
+            key={item.id}
+          >
+            {content}
+          </a>
+        ) : (
+          <span className="item-visual" key={item.id}>
+            {content}
+          </span>
+        );
+      })}
+      {total > items.length && (
+        <span className="item-option-more">
+          외 {total - items.length}개 선택 가능
+        </span>
+      )}
+    </div>
+  );
+}
+
+function ObjectiveContent({
+  detail,
+  number,
+}: {
+  detail: ObjectiveDetail;
+  number?: number;
+}) {
+  return (
+    <div className="objective-content">
+      <div className="objective-text">
+        {number ? <b>{String(number).padStart(2, "0")}</b> : null}
+        <span>{detail.text}</span>
+        {detail.foundInRaid && <em>FIR</em>}
+      </div>
+      <ItemVisualStrip
+        items={detail.itemOptions}
+        total={detail.itemOptionCount}
+      />
+      {detail.mapHints.length > 0 && (
+        <div className="objective-map-grid">
+          {detail.mapHints.map((hint) => (
+            <a
+              className="location-card"
+              href={hint.link}
+              target="_blank"
+              rel="noreferrer"
+              key={`${hint.name}-${hint.link}`}
+            >
+              {hint.image && (
+                <img
+                  src={hint.image}
+                  alt={`${hint.name} 퀘스트 위치 지도`}
+                  loading="lazy"
+                />
+              )}
+              <span>
+                <small>위치 지도</small>
+                <strong>{hint.name}</strong>
+                {hint.label && <em>{hint.label}</em>}
+                {hint.position && (
+                  <code>
+                    X {hint.position.x.toFixed(1)} · Z{" "}
+                    {hint.position.z.toFixed(1)}
+                  </code>
+                )}
+                <b>tarkov.dev에서 열기 ↗</b>
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function Home() {
@@ -359,7 +508,7 @@ export default function Home() {
               <article>
                 <span>데이터 확인일</span>
                 <strong className="date-stat">{data.meta.asOf}</strong>
-                <small>공식 Wiki 기준</small>
+                <small>tarkov.dev PvE 교차 확인</small>
               </article>
             </section>
 
@@ -510,8 +659,9 @@ export default function Home() {
             </div>
 
             <p className="translation-note">
-              목표 문장은 자연스러운 한국어로 정리했으며, 아이템·장비 고유명은
-              게임 내 검색이 쉽도록 영문 표기를 유지합니다.
+              모든 목표는 한국어 어순으로 정리했습니다. 아이템·장비 고유명은
+              게임 내 검색이 쉽도록 원문을 유지하며, 제출품 이미지와 위치 지도는
+              tarkov.dev PvE 데이터를 기준으로 표시합니다.
             </p>
 
             <div className="quest-list">
@@ -562,11 +712,15 @@ export default function Home() {
                         </span>
                       )}
                     </div>
-                    <ul className="objective-list">
-                      {quest.objectives.slice(0, 3).map((objective, index) => (
-                        <li key={`${quest.id}-objective-${index}`}>{objective}</li>
+                    <div className="objective-list">
+                      {quest.objectiveDetails.map((objective, index) => (
+                        <ObjectiveContent
+                          detail={objective}
+                          number={index + 1}
+                          key={`${quest.id}-objective-${index}`}
+                        />
                       ))}
-                    </ul>
+                    </div>
                     <div className="quest-footer">
                       <span>
                         선행:{" "}
@@ -575,9 +729,22 @@ export default function Home() {
                           .map((title) => questTitles.get(title) || title)
                           .join(", ") || "없음/명시 없음"}
                       </span>
-                      <a href={quest.source} target="_blank" rel="noreferrer">
-                        공식 Wiki 상세 ↗
-                      </a>
+                      <span className="quest-source-links">
+                        <a href={quest.source} target="_blank" rel="noreferrer">
+                          {quest.reference === "tarkov.dev PvE"
+                            ? "tarkov.dev PvE 상세 ↗"
+                            : "퀘스트 상세 ↗"}
+                        </a>
+                        {quest.wikiSource !== quest.source && (
+                          <a
+                            href={quest.wikiSource}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Wiki ↗
+                          </a>
+                        )}
+                      </span>
                     </div>
                   </div>
                 </article>
@@ -634,11 +801,15 @@ export default function Home() {
                       <p className="story-requirement">
                         {story.requirements.join(" ") || "게임 내 조건에 따라 등록"}
                       </p>
-                      <ol>
-                        {story.objectives.slice(0, 6).map((objective, index) => (
-                          <li key={`${story.id}-step-${index}`}>{objective}</li>
+                      <div className="story-objectives">
+                        {story.objectiveDetails.map((objective, index) => (
+                          <ObjectiveContent
+                            detail={objective}
+                            number={index + 1}
+                            key={`${story.id}-step-${index}`}
+                          />
                         ))}
-                      </ol>
+                      </div>
                       <a href={story.source} target="_blank" rel="noreferrer">
                         지도·전체 목표 보기 ↗
                       </a>
@@ -718,6 +889,7 @@ export default function Home() {
                   <tr>
                     <th>준비</th>
                     <th>퀘스트</th>
+                    <th>아이템</th>
                     <th>요구 목표</th>
                     <th>FIR</th>
                     <th>지도</th>
@@ -752,6 +924,17 @@ export default function Home() {
                             </a>
                             <small>{traderLabels.get(item.trader) || item.trader}</small>
                           </td>
+                          <td>
+                            {item.itemOptions.length ? (
+                              <ItemVisualStrip
+                                items={item.itemOptions}
+                                total={item.itemOptionCount}
+                                compact
+                              />
+                            ) : (
+                              <span className="no-item-image">—</span>
+                            )}
+                          </td>
                           <td>{item.requirement}</td>
                           <td>{item.fir ? <span className="fir">FIR</span> : "—"}</td>
                           <td>{item.maps || "—"}</td>
@@ -775,9 +958,12 @@ export default function Home() {
 
       <footer>
         <span>
-          데이터 기준 {data.meta.asOf} · Escape from Tarkov 공식 Wiki 기반
+          데이터 기준 {data.meta.asOf} · tarkov.dev PvE 퀘스트·한국어·아이템·지도 참고
         </span>
-        <span>진행 상황은 이 브라우저에만 저장됩니다.</span>
+        <span>
+          참조 갱신 {new Date(data.meta.tarkovDevFetchedAt).toLocaleDateString("ko-KR")} ·
+          진행 상황은 이 브라우저에만 저장됩니다.
+        </span>
       </footer>
     </main>
   );

@@ -11,8 +11,13 @@ test("ships the complete PvE guide dataset", async () => {
   assert.equal(data.quests.length, 550);
   assert.equal(data.stories.length, 10);
   assert.equal(data.items.length, 861);
+  assert.ok(data.meta.tarkovDevFetchedAt);
   assert.ok(data.quests.every((quest) => quest.id && quest.title));
   assert.ok(data.stories.every((story) => story.id && story.title));
+  assert.ok(
+    data.quests.filter((quest) => quest.reference === "tarkov.dev PvE").length >
+      300,
+  );
 });
 
 test("keeps progress on the current device", async () => {
@@ -37,9 +42,26 @@ test("does not ship the old mixed-language objective templates", async () => {
   const actionFirstTemplate =
     /^(?:\(선택\)\s*)?(?:처치|제출|획득|찾기|위치 확인|사용|설치|표시|조사|대화|보고|복귀|달성|수리|읽기|회수|접촉|판매|개조|사격):/;
   const debut = data.quests.find((quest) => quest.title === "Debut");
+  const broadcast = data.quests.find(
+    (quest) => quest.title === "Broadcast - Part 2",
+  );
 
   assert.ok(objectives.every((objective) => !legacyMixedTemplate.test(objective)));
   assert.ok(objectives.every((objective) => !untranslatedLeadingVerb.test(objective)));
   assert.ok(objectives.every((objective) => !actionFirstTemplate.test(objective)));
   assert.equal(debut.objectives[0], "타르코프 전역에서 스캐브 5명 처치");
+  assert.match(
+    debut.objectiveDetails[1].itemOptions[0].image,
+    /^https:\/\/assets\.tarkov\.dev\//,
+  );
+  assert.match(
+    broadcast.objectiveDetails[0].mapHints[0].link,
+    /^https:\/\/tarkov\.dev\/map\//,
+  );
+  assert.ok(
+    data.quests
+      .flatMap((quest) => quest.objectiveDetails)
+      .flatMap((objective) => objective.itemOptions)
+      .every((item) => /^https:\/\/assets\.tarkov\.dev\//.test(item.image)),
+  );
 });

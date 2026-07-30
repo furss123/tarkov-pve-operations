@@ -5,11 +5,280 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(here, "..");
 const sourcePath = path.resolve(siteRoot, "..", "data", "tarkov_guide_data.json");
+const tarkovDevPath = path.resolve(siteRoot, "..", "data", "tarkov_dev_data.json");
 const targetPath = path.join(siteRoot, "public", "quest-data.json");
 
 const source = JSON.parse(await fs.readFile(sourcePath, "utf8"));
+const tarkovDev = JSON.parse(await fs.readFile(tarkovDevPath, "utf8"));
 
 const termTranslations = [
+  ["amphibian pizza lovers' hideout", "양서류 피자 애호가들의 은신처"],
+  ["really scary hole in the wall", "벽에 난 무시무시한 구멍"],
+  ["burned girl's sickroom", "화상을 입은 소녀의 병실"],
+  ["high rise where one die-hard guy kicked ass", "불굴의 사나이가 활약한 고층 건물"],
+  ["computer with a joke for programmers", "프로그래머 농담이 담긴 컴퓨터"],
+  ["little chair surrounded by big black chairs", "커다란 검은 의자들에 둘러싸인 작은 의자"],
+  ["kindled rest place", "불붙은 휴식 장소"],
+  ["ominous welcome sign", "불길한 환영 표지판"],
+  ["megagenius scientist's seat", "천재 과학자의 자리"],
+  ["place where conscripts did a very important task", "징집병들이 중요한 임무를 수행한 장소"],
+  ["two chair riddle", "두 의자 수수께끼 장소"],
+  ["every tank driver's first videogame", "모든 전차병의 첫 비디오게임"],
+  ["bucket-head villain", "양동이 머리 악당"],
+  ["Anvil 3-4 crew member's execution site", "Anvil 3-4 대원의 처형 장소"],
+  ["every indie developer's worst nightmare", "모든 인디 개발자의 악몽"],
+  ["room where the firefighter burned the books to become happy", "소방관이 행복해지려고 책을 태운 방"],
+  ["place where some valve technicians couldn't finish their third project", "밸브 기술자들이 세 번째 작업을 끝내지 못한 장소"],
+  ["dangerous Russian chocolate beauty", "위험한 러시아 초콜릿 미녀"],
+  ["conspiracy theorist's room", "음모론자의 방"],
+  ["where someone thought he'd get transported to the magic school", "누군가 마법 학교로 이동할 거라 믿었던 장소"],
+  ["mother of all strategy games", "전략 게임의 원조"],
+  ["stairway to the skies", "하늘로 향하는 계단"],
+  ["bear who sat into a flaming car", "불타는 차에 앉은 곰"],
+  ["upside-down chair", "뒤집힌 의자"],
+  ["not-so-lonely bathroom", "외롭지 않은 화장실"],
+  ["barbed wire body", "철조망 형상"],
+  ["negotiations with smugglers", "밀수꾼들과의 협상"],
+  ["status effect", "상태 이상"],
+  ["under effect of", "효과가 적용된 상태에서"],
+  ["within one match", "한 경기 안에"],
+  ["in one match", "한 경기에서"],
+  ["as soon as possible", "가능한 한 빨리"],
+  ["in a row", "연속으로"],
+  ["out of six matches", "여섯 경기 중"],
+  ["place in team", "팀 내 순위"],
+  ["team", "팀"],
+  ["mode", "모드"],
+  ["main objective", "주요 목표"],
+  ["transit to next location", "다음 지역으로 환승"],
+  ["boulder next to RUAF gate", "RUAF 검문소 옆 바위"],
+  ["checkpoint with seized cargo", "압수 화물이 있는 검문소"],
+  ["special storage module", "특수 저장 모듈"],
+  ["way into", "진입로:"],
+  ["what is behind", "뒤에 무엇이 있는지:"],
+  ["Bogatyr squad", "Bogatyr 분대"],
+  ["where Bogatyr squad got ambushed", "Bogatyr 분대가 매복 공격을 당한 장소"],
+  ["ambush from Moreman's phone", "Moreman의 휴대전화에 담긴 매복 정보"],
+  ["Lightkeeper to prepare documents on The Unheard", "라이트키퍼가 The Unheard 관련 문서를 준비하기를"],
+  ["lead on Item 1156", "1156번 물품의 단서"],
+  ["transport to icebreaker", "쇄빙선으로 갈 운송편"],
+  ["way into icebreaker superstructure", "쇄빙선 상부 구조물 진입로"],
+  ["way to upper decks of icebreaker superstructure", "쇄빙선 상부 구조물 상갑판 진입로"],
+  ["help with finding second part of code for locked door on level 6", "6층 잠금문 암호의 두 번째 부분을 찾는 일"],
+  ["keycard with access to compartment C-1", "C-1 구획 출입 키카드"],
+  ["smugglers with their conflict against Rogues", "로그와 대립 중인 밀수꾼들"],
+  ["flight recorder in specified spot", "지정 장소의 비행 기록 장치"],
+  ["yellow signal flare in front of ULTRA's main entrance", "ULTRA 정문 앞 노란색 신호탄"],
+  ["trusted contact to get in touch", "신뢰하는 연락책의 연락"],
+  ["military flash drive with compiled data", "종합 자료가 담긴 군용 USB"],
+  ["repair kits with full durability", "내구도가 가득 찬 수리 키트"],
+  ["Case with dangerous cargo", "위험 화물 케이스"],
+  ["armory with confiscated equipment", "압수 장비가 있는 무기고"],
+  ["way into fuel depot", "연료 저장소 진입로"],
+  ["water in pumping station", "펌프 시설의 물"],
+  ["service passage inside seaport building", "항구 건물 내부 작업 통로"],
+  ["exit leading to Terminal loading zone", "터미널 적재 구역으로 이어지는 출구"],
+  ["exit leading to pier", "부두로 이어지는 출구"],
+  ["evacuation area at pier", "부두의 대피 구역"],
+  ["how to restore power to pumping station", "펌프 시설 전력 복구 방법"],
+  ["as much information as possible about plans of The Unheard", "The Unheard의 계획에 관한 정보를 최대한 많이"],
+  ["data storage device", "자료 저장 장치"],
+  ["role of Blue Ice catalyst", "Blue Ice 촉매의 역할"],
+  ["how The Unheard are connected to Tarkov", "The Unheard와 타르코프의 연관성"],
+  ["people leaving strange symbols in Tarkov", "타르코프에 기묘한 표식을 남기는 사람들"],
+  ["place connected to Eye of World", "Eye of World와 연결된 장소"],
+  ["place marked with Eye of World", "Eye of World 표식이 있는 장소"],
+  ["house marked with Eye of World", "Eye of World 표식이 있는 집"],
+  ["key mentioned in victim's note", "피해자의 기록에 언급된 열쇠"],
+  ["area around Sordi communications tower", "Sordi 통신탑 주변"],
+  ["cooling system in server room", "서버실 냉각 시스템"],
+  ["way to disconnect station from external agents", "외부 시스템에서 시설을 분리하는 방법"],
+  ["station power is turned on", "시설 전력이 켜졌는지"],
+  ["ARRS station specifications", "ARRS 시설 사양서"],
+  ["army truck near the industrial zone in the northern part of the water treatment plant", "정수 처리장 북쪽 산업 구역 인근의 군용 트럭"],
+  ["yellow bulldozer in the south-eastern part of the water treatment plant", "정수 처리장 남동쪽의 노란 불도저"],
+  ["yellow bus on the southern bridge approaching the water treatment plant", "정수 처리장으로 향하는 남쪽 다리 위 노란 버스"],
+  ["police truck in the western part of the water treatment plant", "정수 처리장 서쪽의 경찰 트럭"],
+  ["automation room leading to engine room", "기관실로 이어지는 자동화실"],
+  ["automation room under engine room", "기관실 아래 자동화실"],
+  ["automation room near storage room", "창고 인근 자동화실"],
+  ["central control station room", "중앙 제어실"],
+  ["parking lot of TerraGroup complex", "TerraGroup 단지 주차장"],
+  ["lab scientist in TerraGroup complex", "TerraGroup 단지의 연구소 과학자"],
+  ["lab scientist's office", "연구소 과학자 사무실"],
+  ["nuclear power unit control log", "원자로 제어 기록"],
+  ["trophy from The Wedge", "The Wedge에게서 확보한 전리품"],
+  ["members of The Wedge's squad", "The Wedge 분대원"],
+  ["Radio transmitter body", "무선 송신기 본체"],
+  ["quarantine zone", "격리 구역"],
+  ["water treatment plant", "정수 처리장"],
+  ["industrial zone", "산업 구역"],
+  ["southern bridge", "남쪽 다리"],
+  ["yellow bulldozer", "노란 불도저"],
+  ["yellow bus", "노란 버스"],
+  ["police truck", "경찰 트럭"],
+  ["army truck", "군용 트럭"],
+  ["automation room", "자동화실"],
+  ["engine room", "기관실"],
+  ["storage room", "창고"],
+  ["central control station", "중앙 제어실"],
+  ["parking lot", "주차장"],
+  ["TerraGroup complex", "TerraGroup 단지"],
+  ["USEC group", "USEC 대원들"],
+  ["original intelligence", "원본 정보"],
+  ["forged intelligence", "위조 정보"],
+  ["repair station", "정비소"],
+  ["testing area", "시험 구역"],
+  ["mountain area", "산악 구역"],
+  ["cargo area", "화물 구역"],
+  ["heavily mined area", "중지뢰 구역"],
+  ["living quarters", "생활 구역"],
+  ["industrial plant", "산업 시설"],
+  ["main exit", "주 출구"],
+  ["control room", "제어실"],
+  ["hazard dome", "위험물 돔"],
+  ["passage leading to", "이어지는 통로:"],
+  ["intersection of Mira Ave and overpass", "미라 애비뉴와 고가도로 교차로"],
+  ["area around Rodina cinema", "로디나 극장 주변"],
+  ["sandbags next to LAV III above storage warehouse", "보급 창고 위 LAV III 옆 모래주머니"],
+  ["bunker under mountain", "산 아래 벙커"],
+  ["food storage area", "식량 창고 구역"],
+  ["section of cliff path", "절벽길 구간"],
+  ["RPG ammo crate", "RPG 탄약 상자"],
+  ["smugglers' base", "밀수꾼 기지"],
+  ["train station warehouse", "기차역 창고"],
+  ["electromechanical warehouse", "전기기계 창고"],
+  ["cargo crate on roof of military hospital", "군 병원 옥상의 화물 상자"],
+  ["culinary secrets at Beluga restaurant", "Beluga 레스토랑의 요리 비법"],
+  ["secret ingredient at TerraGroup office", "TerraGroup 사무실의 비밀 재료"],
+  ["Concordia residential complex parking lot", "Concordia 주거 단지 주차장"],
+  ["data on vehicle movement", "차량 이동 자료"],
+  ["hard drive at old house", "낡은 집의 하드 드라이브"],
+  ["ritual spot on Chekannaya st.", "Chekannaya 거리의 의식 장소"],
+  ["group of ATMs", "ATM 무리"],
+  ["pharmacy on Primorsky Ave", "Primorsky 애비뉴의 약국"],
+  ["Cardinal apartment complex", "Cardinal 아파트 단지"],
+  ["heat exchanger", "열교환기"],
+  ["reactor mixer", "원자로 혼합기"],
+  ["customized tool set at garage complex", "차고 단지의 맞춤형 공구 세트"],
+  ["precision tools package in laboratory", "실험실의 정밀 공구 꾸러미"],
+  ["laboratory storage room", "실험실 창고"],
+  ["way inside Knossos LLC facility", "Knossos LLC 시설 내부로 들어가는 길"],
+  ["lab area with prototype weapon", "시제품 무기가 있는 연구 구역"],
+  ["weather station", "기상 관측소"],
+  ["cause of signal jamming", "신호 방해의 원인"],
+  ["chemical container at TerraGroup warehouse", "TerraGroup 창고의 화학 약품 용기"],
+  ["special storage module inside Labyrinth", "라비린스 내부의 특수 저장 모듈"],
+  ["assembly workshop inside Labyrinth", "라비린스 내부 조립 작업실"],
+  ["special place inside Labyrinth", "라비린스 내부 특수 지점"],
+  ["special TerraGroup cargo", "TerraGroup 특수 화물"],
+  ["delivery crew's shipment notes", "배송팀의 운송 기록"],
+  ["package from depot", "보급소에서 확보한 꾸러미"],
+  ["package with RPG ammo", "RPG 탄약 꾸러미"],
+  ["electronic jammer", "전자 전파 방해기"],
+  ["signal jamming", "신호 방해"],
+  ["yellow signal flare", "노란색 신호탄"],
+  ["red signal flare", "빨간색 신호탄"],
+  ["old gas station", "구 주유소"],
+  ["new gas station", "신 주유소"],
+  ["gas station storage room key", "주유소 창고 열쇠"],
+  ["first pharmacy", "첫 번째 약국"],
+  ["second pharmacy", "두 번째 약국"],
+  ["third pharmacy", "세 번째 약국"],
+  ["first crane", "첫 번째 크레인"],
+  ["second crane", "두 번째 크레인"],
+  ["third crane", "세 번째 크레인"],
+  ["first heat exchanger", "첫 번째 열교환기"],
+  ["second heat exchanger", "두 번째 열교환기"],
+  ["third heat exchanger", "세 번째 열교환기"],
+  ["first reactor mixer", "첫 번째 원자로 혼합기"],
+  ["second reactor mixer", "두 번째 원자로 혼합기"],
+  ["third reactor mixer", "세 번째 원자로 혼합기"],
+  ["first forklift", "첫 번째 지게차"],
+  ["second forklift", "두 번째 지게차"],
+  ["third forklift", "세 번째 지게차"],
+  ["fourth forklift", "네 번째 지게차"],
+  ["fifth forklift", "다섯 번째 지게차"],
+  ["sixth forklift", "여섯 번째 지게차"],
+  ["seventh forklift", "일곱 번째 지게차"],
+  ["first weather station", "첫 번째 기상 관측소"],
+  ["second weather station", "두 번째 기상 관측소"],
+  ["third weather station", "세 번째 기상 관측소"],
+  ["fourth weather station", "네 번째 기상 관측소"],
+  ["fifth weather station", "다섯 번째 기상 관측소"],
+  ["first special place", "첫 번째 특수 지점"],
+  ["second special place", "두 번째 특수 지점"],
+  ["third special place", "세 번째 특수 지점"],
+  ["first special TerraGroup cargo", "첫 번째 TerraGroup 특수 화물"],
+  ["second special TerraGroup cargo", "두 번째 TerraGroup 특수 화물"],
+  ["third special TerraGroup cargo", "세 번째 TerraGroup 특수 화물"],
+  ["fourth special TerraGroup cargo", "네 번째 TerraGroup 특수 화물"],
+  ["fifth special TerraGroup cargo", "다섯 번째 TerraGroup 특수 화물"],
+  ["sixth special TerraGroup cargo", "여섯 번째 TerraGroup 특수 화물"],
+  ["seventh special TerraGroup cargo", "일곱 번째 TerraGroup 특수 화물"],
+  ["first section", "첫 번째 구간"],
+  ["second section", "두 번째 구간"],
+  ["third section", "세 번째 구간"],
+  ["fourth section", "네 번째 구간"],
+  ["first ATM", "첫 번째 ATM"],
+  ["second ATM", "두 번째 ATM"],
+  ["third ATM", "세 번째 ATM"],
+  ["fourth ATM", "네 번째 ATM"],
+  ["first group", "첫 번째 무리"],
+  ["second group", "두 번째 무리"],
+  ["third group", "세 번째 무리"],
+  ["fourth group", "네 번째 무리"],
+  ["fifth group", "다섯 번째 무리"],
+  ["found information", "확보한 정보"],
+  ["found data", "확보한 자료"],
+  ["found info", "확보한 정보"],
+  ["found cargo", "확보한 화물"],
+  ["found items", "확보한 물품"],
+  ["found item", "확보한 물품"],
+  ["information", "정보"],
+  ["category", "분류"],
+  ["objective score", "목표 점수"],
+  ["objectives", "목표 지점"],
+  ["objective", "목표 지점"],
+  ["matches", "경기"],
+  ["match", "경기"],
+  ["rounds", "라운드"],
+  ["round", "라운드"],
+  ["first kill", "첫 처치"],
+  ["first", "첫 번째"],
+  ["second", "두 번째"],
+  ["third", "세 번째"],
+  ["fourth", "네 번째"],
+  ["fifth", "다섯 번째"],
+  ["sixth", "여섯 번째"],
+  ["seventh", "일곱 번째"],
+  ["light bleeding", "경미한 출혈"],
+  ["heavy bleeding", "심한 출혈"],
+  ["painkiller", "진통제"],
+  ["stimulant", "자극제"],
+  ["squad", "분대"],
+  ["crew members", "선원"],
+  ["crew member", "선원"],
+  ["signal flare", "신호탄"],
+  ["signal", "신호"],
+  ["body", "본체"],
+  ["phone", "휴대전화"],
+  ["notes", "기록"],
+  ["belongings", "소지품"],
+  ["cargo", "화물"],
+  ["data", "자료"],
+  ["info", "정보"],
+  ["area", "구역"],
+  ["zone", "구역"],
+  ["station", "시설"],
+  ["plant", "시설"],
+  ["bridge", "다리"],
+  ["vehicle", "차량"],
+  ["truck", "트럭"],
+  ["bus", "버스"],
+  ["door", "문"],
+  ["roof", "옥상"],
+  ["floor", "층"],
   ["all over the Tarkov territory", "타르코프 전역에서"],
   ["all over Tarkov territory", "타르코프 전역에서"],
   ["where Kozlov lived", "Kozlov가 살던 곳"],
@@ -329,7 +598,23 @@ const koreanMaps = [
 const koreanMapPattern = koreanMaps.join("|");
 
 function phrase(text) {
-  return translateTerms(text)
+  const translated = translateTerms(text);
+  const placeRules = [
+    [/^(.+?)\s+on roof of\s+(.+)$/i, (item, place) => `${phrase(place)} 옥상의 ${phrase(item)}`],
+    [/^(.+?)\s+inside\s+(.+)$/i, (item, place) => `${phrase(place)} 내부의 ${phrase(item)}`],
+    [/^(.+?)\s+under\s+(.+)$/i, (item, place) => `${phrase(place)} 아래의 ${phrase(item)}`],
+    [/^(.+?)\s+near\s+(.+)$/i, (item, place) => `${phrase(place)} 인근의 ${phrase(item)}`],
+    [/^(.+?)\s+at\s+(.+)$/i, (item, place) => `${phrase(place)}에서 ${phrase(item)}`],
+    [/^(.+?)\s+on\s+(.+)$/i, (item, place) => `${phrase(place)}의 ${phrase(item)}`],
+    [/^(.+?)\s+from\s+(.+)$/i, (item, place) => `${phrase(place)}에서 확보한 ${phrase(item)}`],
+    [/^(.+?)\s+of\s+(.+)$/i, (item, owner) => `${phrase(owner)}의 ${phrase(item)}`],
+  ];
+  for (const [pattern, format] of placeRules) {
+    const match = translated.match(pattern);
+    if (match) return joinKorean([format(...match.slice(1))]);
+  }
+
+  return translated
     .replace(/([A-Za-z가-힣]+)'s/g, "$1의")
     .replace(/\bin raid\b/gi, "레이드에서")
     .replace(/\bwithout dying\b/gi, "사망하지 않고")
@@ -352,6 +637,17 @@ function phrase(text) {
     .replace(/\bnear (그라운드 제로|타르코프 시내|인터체인지|커스텀|팩토리|우드|쇼어라인|리저브|라이트하우스|연구소|라비린스|터미널|아이스브레이커)/g, "$1 인근에서")
     .replace(/\bat least\b/gi, "최소")
     .replace(/\bafter eliminating\b/gi, "처치 후")
+    .replace(/\bthrough\b/gi, "통해")
+    .replace(/\binside\b/gi, "내부")
+    .replace(/\bwithin\b/gi, "이내")
+    .replace(/\baround\b/gi, "주변")
+    .replace(/\babove\b/gi, "위")
+    .replace(/\bbelow\b/gi, "아래")
+    .replace(/\bbehind\b/gi, "뒤")
+    .replace(/\bleading to\b/gi, "이어지는")
+    .replace(/\bclaiming\b/gi, "기록하며")
+    .replace(/\bsuffering from\b/gi, "증상이 있는 상태에서")
+    .replace(/\bunder effect of\b/gi, "효과가 적용된 상태에서")
     .replace(/\bor\b/g, "또는")
     .replace(/\band\b/g, "및")
     .replace(/^입구 to (.+)$/i, "$1 입구")
@@ -722,6 +1018,202 @@ function translateObjective(original, fallback = "") {
   return `${prefix}${phrase(text)}`;
 }
 
+const polishedObjectiveOverrides = new Map([
+  ["original의 place에 BMP-2 아래의 위조 정보 숨겨두기", "원본 정보가 있던 장소의 BMP-2 아래에 위조 정보 숨겨두기"],
+  ["타르코프 시내 (또는 transit to next 해당 지역)에서 생존 탈출", "타르코프 시내에서 생존 탈출하거나 다음 지역으로 환승"],
+  ["over 40 meters away 사용 중 M700 sniper rifle 지정 조준경을 장착하고에서 확보한 Shturman 헤드샷으로 위치를 확인하고 처치", "40m 초과 거리에서 지정 조준경을 장착한 M700 sniper rifle로 Shturman 헤드샷 처치"],
+  ["5 보스 (제외: The Goons, The Wedge 및 Partisan) 사용 중 Goons Edition tactical rig 위치를 확인하고 처치", "Goons Edition tactical rig를 착용하고 The Goons·The Wedge·Partisan을 제외한 보스 5명 처치"],
+  ["The Unheard의 protocol에서 Blue Ice 촉매의 역할 조사", "The Unheard 작전 규정에서 Blue Ice 촉매의 역할 조사"],
+  ["The Unheard의 protocol에 관한 추가 정보 파악", "The Unheard 작전 규정에 관한 추가 정보 파악"],
+  ["경기 in Last Hero 또는 CheckPoint 모드 플레이", "Last Hero 또는 CheckPoint 모드에서 경기 플레이"],
+  ["3 경기 착용 중 Hexgrid armor in CheckPoint 모드 승리", "CheckPoint 모드에서 Hexgrid armor를 착용하고 경기 3회 승리"],
+  ["T-5000M 또는 RPDN in BlastGang 또는 TeamFight 모드 사용 중 적 30명 처치", "BlastGang 또는 TeamFight 모드에서 T-5000M 또는 RPDN을 사용해 적 30명 처치"],
+  ["beret in CheckPoint 모드 착용 중 적 50명 처치", "CheckPoint 모드에서 beret을 착용하고 적 50명 처치"],
+  ["Match MVP 처치 후 5 또는 more 적 with AK-12 획득", "AK-12로 Match MVP를 처치한 뒤 적 5명 이상 처치"],
+  ["라운드 사망하지 않고 in TeamFight, BlastGang 또는 ShootOut 모드 승리", "TeamFight, BlastGang 또는 ShootOut 모드에서 사망하지 않고 라운드 승리"],
+  ["1,500 목표 점수 in CheckPoint 모드 획득", "CheckPoint 모드에서 목표 점수 1,500점 획득"],
+  ["목표 지점 5회 in CheckPoint 모드 점령", "CheckPoint 모드에서 목표 지점 5회 점령"],
+  ["Enforcer 또는 Assault in CheckPoint 모드 역할로 적 10명 처치", "CheckPoint 모드에서 Enforcer 또는 Assault 역할로 적 10명 처치"],
+  ["경기 in CheckPoint 모드 승리", "CheckPoint 모드에서 경기 승리"],
+  ["2 라운드 in TeamFight, BlastGang 또는 ShootOut 모드 승리", "TeamFight, BlastGang 또는 ShootOut 모드에서 라운드 2회 승리"],
+  ["최소 5th place in Last Hero 모드 확보", "Last Hero 모드에서 최소 5위 달성"],
+  ["12 목표 지점 한 경기 안에 in CheckPoint 모드 점령", "CheckPoint 모드 한 경기에서 목표 지점 12회 점령"],
+  ["라운드 as Assault in BlastGang 또는 TeamFight 모드 승리", "BlastGang 또는 TeamFight 모드에서 Assault 역할로 라운드 승리"],
+  ["라운드 as Enforcer in BlastGang 또는 TeamFight 모드 승리", "BlastGang 또는 TeamFight 모드에서 Enforcer 역할로 라운드 승리"],
+  ["라운드 as Scout in BlastGang 또는 TeamFight 모드 승리", "BlastGang 또는 TeamFight 모드에서 Scout 역할로 라운드 승리"],
+  ["라운드 as Marksman in BlastGang 또는 TeamFight 모드 승리", "BlastGang 또는 TeamFight 모드에서 Marksman 역할로 라운드 승리"],
+  ["라운드 5회 in BlastGang 또는 TeamFight 모드의 첫 처치 획득", "BlastGang 또는 TeamFight 모드에서 라운드 첫 처치 5회 달성"],
+  ["least 4th place in 팀 in BlastGang 또는 TeamFight 모드에서 경기 기록하며 승리", "BlastGang 또는 TeamFight 모드에서 팀 내 최소 4위를 기록하며 경기 승리"],
+  ["Round MVP in BlastGang 또는 TeamFight 모드 획득", "BlastGang 또는 TeamFight 모드에서 Round MVP 획득"],
+  ["경기 in CheckPoint 또는 Last Hero 모드 in 아레나 플레이", "아레나의 CheckPoint 또는 Last Hero 모드에서 경기 플레이"],
+  ["경기 in CheckPoint 또는 LastHero 모드 in 아레나 승리", "아레나의 CheckPoint 또는 LastHero 모드에서 경기 승리"],
+  ["경기 in TeamFight, BlastGang, 또는 CheckPoint 모드 in 아레나 승리", "아레나의 TeamFight, BlastGang 또는 CheckPoint 모드에서 경기 승리"],
+  ["least 3rd place in TeamFight, BlastGang, 또는 CheckPoint 모드 in 아레나에서 2 경기 while 기록하며 승리", "아레나의 TeamFight, BlastGang 또는 CheckPoint 모드에서 최소 3위를 기록하며 경기 2회 승리"],
+  ["three 여섯 경기 중 in TeamFight, BlastGang 또는 CheckPoint 모드 in 아레나 승리", "아레나의 TeamFight, BlastGang 또는 CheckPoint 모드에서 여섯 경기 중 세 경기 승리"],
+  ["least 2nd place in 팀 in TeamFight, BlastGang, 또는 CheckPoint 모드 in 아레나에서 경기 기록하며 승리", "아레나의 TeamFight, BlastGang 또는 CheckPoint 모드에서 팀 내 최소 2위를 기록하며 경기 승리"],
+  ["2 경기 연속으로 in TeamFight, BlastGang 또는 CheckPoint 모드 in 아레나 승리", "아레나의 TeamFight, BlastGang 또는 CheckPoint 모드에서 경기 2회 연속 승리"],
+  ["where Bogatyr 분대 got ambushed 파악", "Bogatyr 분대가 매복 공격을 당한 장소 파악"],
+  ["The Unheard의 라이트키퍼 to prepare 문서 기다리기", "라이트키퍼가 The Unheard 관련 문서를 준비하기를 기다리기"],
+  ["서버실 in Lab에 해킹 장치 설치", "연구소 서버실에 해킹 장치 설치"],
+  ["메카닉에게 you found transport to icebreaker 보고", "쇄빙선으로 갈 운송편을 찾았다고 메카닉에게 보고"],
+  ["메카닉에게 레벨 6의 code for locked 문의 help with finding 두 번째 part에 관해 문의", "6층 잠금문 암호의 두 번째 부분을 찾는 일을 메카닉에게 문의"],
+  ["smugglers with their conflict against 로그 지원", "로그와 대립 중인 밀수꾼들 지원"],
+  ["flight 녹음기 in specified spot 떠나기", "비행 기록 장치를 지정 장소에 두기"],
+  ["(선택) 필요한 amount in RUB: 300,000,000 수집", "(선택) 300,000,000루블 마련"],
+  ["(선택) 필요한 amount in RUB: 500,000,000 수집", "(선택) 500,000,000루블 마련"],
+  ["all 프라퍼의 tasks in time 완료", "제한 시간 안에 프라퍼의 모든 임무 완료"],
+  ["with Mr. Kerman 협상", "Mr. Kerman과 협상"],
+  ["with Mr. Kerman that all 증거 has been delivered 확인", "모든 증거를 전달했음을 Mr. Kerman과 확인"],
+  ["4.0 reputation with 펜스 달성", "펜스 우호도 4.0 달성"],
+  ["(선택) 필요한 amount in USD: 1,000,000 수집", "(선택) 1,000,000달러 마련"],
+  ["from Tarkov 탈출", "타르코프 탈출"],
+  ["(선택) armory with confiscated 장비 위치 확인", "(선택) 압수 장비가 있는 무기고 위치 확인"],
+  ["(선택) water in pumping 시설 배수", "(선택) 펌프 시설의 물 배수"],
+  ["The Unheard의 as much 정보 as possible about plans 찾기", "The Unheard의 계획에 관한 정보를 최대한 많이 찾기"],
+  ["및 read book that cultists planted with Igor 획득", "컬티스트가 Igor와 함께 남긴 책을 획득하고 읽기"],
+  ["on cooling system in 서버실 건네기", "서버실 냉각 시스템 가동"],
+  ["external agents에서 확보한 way to disconnect 시설 찾기", "시설을 외부 시스템에서 분리하는 방법 찾기"],
+  ["flash drive with 자료 메카닉에게 제출", "자료가 담긴 USB를 메카닉에게 제출"],
+]);
+
+function polishObjective(text) {
+  let cleaned = polishedObjectiveOverrides.get(text) || text;
+  cleaned = cleaned
+    .replace(/^(\(선택\)\s*)?(.+?)에서 (.+?) \(In 한 번의 레이드\)로 환승$/i, (_, optional = "", from, to) => `${optional}한 번의 레이드 동안 ${from}에서 ${to}로 환승`)
+    .replace(/^(\(선택\)\s*)?(.+?)에서 (.+?) \(In 한 번의 레이드\)(.*)$/i, (_, optional = "", map, target, ending) => `${optional}${map}에서 한 번의 레이드 동안 ${target}${ending}`)
+    .replace(/\s*\(In 한 번의 레이드\)/gi, " 한 번의 레이드에서")
+    .replace(/^(\d+)\s+The Wedge 분대원/, "The Wedge 분대원 $1명")
+    .replace(/The Wedge에게서 확보한 전리품 확보/g, "The Wedge 전리품 획득")
+    .replace(/BTR 운전수에게 돌아가 negotiations with smugglers에 관해 문의/g, "BTR 운전수에게 돌아가 밀수꾼들과의 협상에 관해 문의")
+    .replace(/through\s+([^에서]+)에서/gi, "$1를 통해")
+    .replace(/(\S+)\s+with Toolset/g, "Toolset으로 $1")
+    .replace(/\bway\b/gi, "경로")
+    .replace(/\bwhere\b/gi, "장소:")
+    .replace(/\bwith headshot\b/gi, "헤드샷으로")
+    .replace(/\bfrom over (\d+) meters away\b/gi, "$1m 초과 거리에서")
+    .replace(/\bfrom under (\d+) meters away\b/gi, "$1m 미만 거리에서")
+    .replace(/\bfrom less than (\d+) meters away\b/gi, "$1m 이내 거리에서")
+    .replace(/\bwith specified scope\b/gi, "지정 조준경을 장착하고")
+    .replace(/\bwith night 또는 thermal scope\b/gi, "야간 또는 열화상 조준경을 장착하고")
+    .replace(/\bwith prototype 무기\b/gi, "시제품 무기가 있는")
+    .replace(/\bexcluding\b/gi, "제외:")
+    .replace(/\bin\b/gi, "에서")
+    .replace(/\bon\b/gi, "에")
+    .replace(/\bwith\b/gi, "포함")
+    .replace(/\bas\b/gi, "역할로")
+    .replace(/\bwhile\b/gi, "")
+    .replace(/\bleast\b/gi, "최소")
+    .replace(/\s+/g, " ")
+    .trim();
+  return polishedObjectiveOverrides.get(cleaned) || cleaned;
+}
+
+const referenceMapNames = [
+  [/세관(?:\(Customs\))?/g, "커스텀"],
+  [/삼림(?:\(Woods\))?/g, "우드"],
+  [/해안선(?:\(Shoreline\))?/g, "쇼어라인"],
+  [/공장(?:\(Factory\))?/g, "팩토리"],
+  [/나들목(?:\(Interchange\))?/g, "인터체인지"],
+  [/리저브(?:\(Reserve\))?/g, "리저브"],
+  [/등대(?:\(Lighthouse\))?/g, "라이트하우스"],
+  [/그라운드 제로\(Ground Zero\)/g, "그라운드 제로"],
+  [/타르코프 시내\(Streets of Tarkov\)/g, "타르코프 시내"],
+  [/연구소\(The Lab\)/g, "연구소"],
+];
+
+function cleanReferenceKorean(text) {
+  let cleaned = text || "";
+  for (const [pattern, replacement] of referenceMapNames) {
+    cleaned = cleaned.replace(pattern, replacement);
+  }
+  return translateTerms(cleaned)
+    .replace(/\[([^\]]+)\]/g, "$1")
+    .replace(/\bKill\b/gi, "처치")
+    .replace(/\bHand over\b/gi, "제출")
+    .replace(/\bFind\b/gi, "찾기")
+    .replace(/\bLocate\b/gi, "위치 확인")
+    .replace(/구해서 건네주기$/g, "획득 후 제출")
+    .replace(/찾아서 건네주기$/g, "찾아 제출")
+    .replace(/건네주기$/g, "제출")
+    .replace(/사살하기$/g, "처치")
+    .replace(/처치하기$/g, "처치")
+    .replace(/획득하기$/g, "획득")
+    .replace(/찾아내기$/g, "찾기")
+    .replace(/찾기$/g, "찾기")
+    .replace(/방문하기$/g, "방문")
+    .replace(/조사하기$/g, "조사")
+    .replace(/표시하기$/g, "표시")
+    .replace(/설치하기$/g, "설치")
+    .replace(/사용하기$/g, "사용")
+    .replace(/생존하고 탈출하기$/g, "생존 탈출")
+    .replace(/탈출하기$/g, "탈출")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function translationNoiseScore(text) {
+  const grammarWords =
+    text.match(
+      /\b(?:the|a|an|of|from|to|for|in|on|at|with|without|while|where|what|how|which|and|or|inside|outside|under|above|near|around|between|before|after|during|into|through|more|about|found|first|second|third|fourth|any|all|other|unknown)\b/gi,
+    )?.length ?? 0;
+  const lowerCaseWords =
+    text
+      .match(/\b[A-Za-z][A-Za-z'-]{2,}\b/g)
+      ?.filter((word) => word !== word.toUpperCase()).length ?? 0;
+  return grammarWords * 3 + lowerCaseWords;
+}
+
+function chooseObjectiveText(currentText, referenceObjective) {
+  const referenceText = cleanReferenceKorean(referenceObjective?.descriptionKo);
+  if (!referenceText) return currentText;
+  return translationNoiseScore(referenceText) < translationNoiseScore(currentText)
+    ? referenceText
+    : currentText;
+}
+
+function referenceTaskFor(id) {
+  return tarkovDev.tasks[id] || null;
+}
+
+function objectiveReferenceData(referenceObjective) {
+  if (!referenceObjective) {
+    return { itemOptions: [], itemOptionCount: 0, mapHints: [] };
+  }
+  const itemOptions = referenceObjective.itemIds
+    .map((itemId) => tarkovDev.items[itemId])
+    .filter(Boolean);
+  if (referenceObjective.questItemId) {
+    const questItem = tarkovDev.questItems[referenceObjective.questItemId];
+    if (questItem) itemOptions.unshift(questItem);
+  }
+
+  const mapHints = referenceObjective.mapIds
+    .map((mapId) => {
+      const map = tarkovDev.maps[mapId];
+      if (!map) return null;
+      const zone = referenceObjective.zones.find((entry) => entry.mapId === mapId);
+      const query = zone?.id || referenceObjective.id;
+      return {
+        name: phrase(map.nameKo),
+        image: map.image,
+        position: zone?.position || null,
+        label: zone?.nameKo || "",
+        link: `${map.link}?q=${encodeURIComponent(query)}`,
+      };
+    })
+    .filter(Boolean)
+    .filter(
+      (map, index, maps) =>
+        maps.findIndex((candidate) => candidate.name === map.name) === index,
+    );
+
+  return {
+    itemOptions: itemOptions.slice(0, 6),
+    itemOptionCount: itemOptions.length,
+    mapHints,
+  };
+}
+
 function translatedQuestTitle(quest) {
   if (quest.title_ko && quest.title_ko !== "공식 한국어명 미확인") {
     return quest.title_ko;
@@ -768,31 +1260,57 @@ for (let pass = 0; pass < source.quests.length; pass += 1) {
 }
 
 const quests = source.quests
-  .map((quest) => ({
-    id: quest.id,
-    title: quest.title_en,
-    titleKo: translatedQuestTitle(quest),
-    trader: quest.trader_en,
-    traderKo: quest.trader_ko,
-    maps: quest.locations_ko.map((location) => phrase(location)),
-    level: quest.level || null,
-    effectiveLevel: effectiveLevel.get(quest.title_en) || 999,
-    previous: quest.previous,
-    next: quest.leads_to,
-    kappa: quest.kappa,
-    pve: quest.pve,
-    objectives: (quest.objectives_en || []).map((objective, index) =>
-      translateObjective(objective, quest.objectives[index]),
-    ),
-    rewards: quest.rewards.filter((reward) => reward.includes("해금")).slice(0, 3),
-    source: quest.source,
-    type:
-      quest.trader_en === "Ref"
-        ? "Arena 연동"
-        : quest.trader_en === "Lightkeeper"
-          ? "Lightkeeper"
-          : "일반 상인",
-  }))
+  .map((quest) => {
+    const referenceTask = referenceTaskFor(quest.id);
+    const objectiveDetails = (quest.objectives_en || []).map(
+      (objective, index) => {
+        const referenceObjective = referenceTask?.objectives[index];
+        const currentText = translateObjective(
+          objective,
+          quest.objectives[index],
+        );
+        return {
+          text: polishObjective(
+            chooseObjectiveText(currentText, referenceObjective),
+          ),
+          type: referenceObjective?.type || "",
+          count: referenceObjective?.count || null,
+          foundInRaid: referenceObjective?.foundInRaid || false,
+          ...objectiveReferenceData(referenceObjective),
+        };
+      },
+    );
+    const referenceTitle =
+      referenceTask?.nameKo && /[가-힣]/.test(referenceTask.nameKo)
+        ? cleanReferenceKorean(referenceTask.nameKo)
+        : "";
+    return {
+      id: quest.id,
+      title: quest.title_en,
+      titleKo: translatedQuestTitle(quest) || referenceTitle,
+      trader: quest.trader_en,
+      traderKo: quest.trader_ko,
+      maps: quest.locations_ko.map((location) => phrase(location)),
+      level: quest.level || null,
+      effectiveLevel: effectiveLevel.get(quest.title_en) || 999,
+      previous: quest.previous,
+      next: quest.leads_to,
+      kappa: quest.kappa,
+      pve: quest.pve,
+      objectives: objectiveDetails.map((objective) => objective.text),
+      objectiveDetails,
+      rewards: quest.rewards.filter((reward) => reward.includes("해금")).slice(0, 3),
+      source: referenceTask?.source || quest.source,
+      wikiSource: quest.source,
+      reference: referenceTask ? "tarkov.dev PvE" : "공식 Wiki",
+      type:
+        quest.trader_en === "Ref"
+          ? "Arena 연동"
+          : quest.trader_en === "Lightkeeper"
+            ? "Lightkeeper"
+            : "일반 상인",
+    };
+  })
   .sort(
     (a, b) =>
       a.effectiveLevel - b.effectiveLevel ||
@@ -801,34 +1319,73 @@ const quests = source.quests
   )
   .map((quest, index) => ({ ...quest, order: index + 1 }));
 
-const stories = source.stories.map((story, index) => ({
-  id: story.id,
-  order: index + 1,
-  title: story.title_en,
-  titleKo: story.title_ko,
-  maps: story.locations_ko.map((location) => phrase(location)),
-  requirements:
-    storyRequirementOverrides.get(story.id) ||
-    story.requirements.map((requirement) => translateObjective("", requirement)),
-  objectives: (story.objectives_en || []).map((objective, objectiveIndex) =>
-    translateObjective(objective, story.objectives[objectiveIndex]),
-  ),
-  previous: story.previous,
-  next: story.leads_to,
-  source: story.source,
-}));
+const stories = source.stories.map((story, index) => {
+  const referenceTask = referenceTaskFor(story.id);
+  const objectiveDetails = (story.objectives_en || []).map(
+    (objective, objectiveIndex) => {
+      const referenceObjective = referenceTask?.objectives[objectiveIndex];
+      const currentText = translateObjective(
+        objective,
+        story.objectives[objectiveIndex],
+      );
+      return {
+        text: polishObjective(
+          chooseObjectiveText(currentText, referenceObjective),
+        ),
+        type: referenceObjective?.type || "",
+        count: referenceObjective?.count || null,
+        foundInRaid: referenceObjective?.foundInRaid || false,
+        ...objectiveReferenceData(referenceObjective),
+      };
+    },
+  );
+  return {
+    id: story.id,
+    order: index + 1,
+    title: story.title_en,
+    titleKo: story.title_ko,
+    maps: story.locations_ko.map((location) => phrase(location)),
+    requirements:
+      storyRequirementOverrides.get(story.id) ||
+      story.requirements.map((requirement) => translateObjective("", requirement)),
+    objectives: objectiveDetails.map((objective) => objective.text),
+    objectiveDetails,
+    previous: story.previous,
+    next: story.leads_to,
+    source: referenceTask?.source || story.source,
+    wikiSource: story.source,
+    reference: referenceTask ? "tarkov.dev PvE" : "공식 Wiki",
+  };
+});
 
-const items = source.item_rows.map((item, index) => ({
-  id: `${item.quest}-${index}`,
-  quest: item.quest,
-  trader: item.trader,
-  level: item.level || null,
-  requirement: translateObjective(item.requirement_en, item.requirement_ko),
-  fir: item.fir,
-  amount: item.amount_hint,
-  maps: phrase(item.maps),
-  source: item.source,
-}));
+const itemObjectiveIndex = new Map();
+const items = source.item_rows.map((item, index) => {
+  const quest = byTitle.get(item.quest);
+  const referenceTask = quest ? referenceTaskFor(quest.id) : null;
+  const referenceObjectives = referenceTask?.objectives || [];
+  const ordinal = itemObjectiveIndex.get(item.quest) || 0;
+  const referenceObjective = referenceObjectives[ordinal] || null;
+  itemObjectiveIndex.set(item.quest, ordinal + 1);
+  const visual = objectiveReferenceData(referenceObjective);
+  return {
+    id: `${item.quest}-${index}`,
+    quest: item.quest,
+    trader: item.trader,
+    level: item.level || null,
+    requirement: polishObjective(
+      chooseObjectiveText(
+        translateObjective(item.requirement_en, item.requirement_ko),
+        referenceObjective,
+      ),
+    ),
+    fir: item.fir,
+    amount: item.amount_hint,
+    maps: phrase(item.maps),
+    source: referenceTask?.source || item.source,
+    itemOptions: visual.itemOptions.slice(0, 4),
+    itemOptionCount: visual.itemOptionCount,
+  };
+});
 
 const payload = {
   meta: {
@@ -837,6 +1394,7 @@ const payload = {
     questCount: quests.length,
     storyCount: stories.length,
     itemCount: items.length,
+    tarkovDevFetchedAt: tarkovDev.fetchedAt,
   },
   quests,
   stories,
