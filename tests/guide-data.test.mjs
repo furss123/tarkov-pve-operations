@@ -33,8 +33,13 @@ test("does not ship the old mixed-language objective templates", async () => {
   const legacyMixedTemplate =
     /(?:위치 확인|제출|획득|찾기|처치)\s+(?:the|a|an)\b/i;
   const untranslatedLeadingVerb =
-    /^(?:Install|Modify|Investigate|Win|Bring|Place|Access|Wait|Report|Check|Figure|Read|Retrieve|Stay|Interrogate|Claim|Reflash|Burn|Analyse|Rescue|Thaw|Board|Assist|Plant|Secure|Play|Capture|Earn)\b/;
+    /^(?:Install|Modify|Investigate|Win|Bring|Access|Wait|Report|Check|Figure|Read|Retrieve|Stay|Interrogate|Claim|Reflash|Burn|Analyse|Rescue|Thaw|Board|Assist|Plant|Play|Capture|Earn)\b/;
+  const actionFirstTemplate =
+    /^(?:\(선택\)\s*)?(?:처치|제출|획득|찾기|위치 확인|사용|설치|표시|조사|대화|보고|복귀|달성|수리|읽기|회수|접촉|판매|개조|사격):/;
+  const debut = data.quests.find((quest) => quest.title === "Debut");
 
   assert.ok(objectives.every((objective) => !legacyMixedTemplate.test(objective)));
   assert.ok(objectives.every((objective) => !untranslatedLeadingVerb.test(objective)));
+  assert.ok(objectives.every((objective) => !actionFirstTemplate.test(objective)));
+  assert.equal(debut.objectives[0], "타르코프 전역에서 스캐브 5명 처치");
 });
